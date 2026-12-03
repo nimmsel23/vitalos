@@ -25,14 +25,41 @@ overrides:
   # Meta-Pin hält alle Submodule auf der sicheren Linie (fitness/6pack standalone
   # dürfen zusätzlich den Marker-Fix haben).
   rolldown: 1.2.16
-  'workbox-build>glob': ^14.0.2
-  'rimraf@6>glob': ^14.0.2
+  # glob 14.0.3 ist die letzte im Lockfile auflösbare 14.0.x vor dem
+  # Security-Fix 14.0.6. Die Eltern verlangen ^11 bzw. ^13; diese Overrides
+  # bleiben die einzige Kante auf 14 und heben nur die Untergrenze an.
+  'workbox-build>glob': ^14.0.6
+  'rimraf@6>glob': ^14.0.6
+  # cross-spawn 7.0.6 erfüllt ^7.0.3/^7.0.6, pnpm update hebt die
+  # transitive Abhängigkeit nicht an. 7.1.0 ist der Security-Fix und
+  # bleibt innerhalb der Eltern-Ranges.
+  'cross-spawn@7': ^7.1.0
   # firebase-admin optionalDep @google-cloud/firestore@9.4.0 pinnt
   # firestore-api@^0.2 → google-gax@5 → rimraf@5 → glob@10 (CVE, kein
   # Dependabot-Fix innerhalb ^10). 9.4.1 liegt in ^9.1.0 und nutzt
   # firestore-api@^0.7 / google-gax@6 ohne rimraf@5.
   'firebase-admin>@google-cloud/firestore': 9.4.1
-  'nodemon>minimatch': ^11.0.4
+  # nodemon@3.1.14 verlangt minimatch ^10.2.1. Major 10 endet bei 10.2.6
+  # und hat keinen Fix für GHSA-c859 (gefixt erst 11.0.8) und GHSA-g3hv
+  # (gefixt erst 11.0.1). Der bestehende Sprung auf 11 bleibt, die
+  # Untergrenze ist der Fix 11.0.8. 11.0.4 ist selbst noch verwundbar.
+  'nodemon>minimatch': ^11.0.8
+  # plan-app deklariert eslint ^10.14.0. 10.14.0 zieht minimatch@10.2.6;
+  # das ist der letzte 10.x und bleibt verwundbar. 10.15.0 liegt in
+  # ^10.14.0 und verlangt minimatch ^11.0.5. Kein pnpm update: das
+  # schreibt die Range in plan-app um und zieht Babel/Rollup/Terser mit.
+  'eslint@^10.14.0': 10.15.0
+  # tar 7.5.22 bis 7.5.24 liegen in GHSA-25mm (>=7.5.22 <8.0.0). Ein Fix
+  # innerhalb Major 7 gibt es nicht; earliest fixed ist 8.0.0.
+  # @capacitor/cli@8.6.x verlangt ^7.5.3 und ruft nur extract({file,cwd})
+  # auf, das tar 8 weiter anbietet. Engine >=22 deckt sich mit der CLI
+  # und der CI. 8.0.4 (2026-11-30) ist der jüngste Patch außerhalb von
+  # minimumReleaseAge 24h.
+  'tar@7': 8.0.4
+  # websocket-driver 0.7.5, Fix ab 0.8.1. Einziger Konsument ist
+  # faye-websocket@0.11.4 (>=0.5.1) über @firebase/database.
+  # 0.8.3 (2026-12-01) liegt in minimumReleaseAge. Pin wie fuel-dev: 0.8.2.
+  websocket-driver: 0.8.2
   'brace-expansion@1': ^1.1.21
   'pino-pretty>fast-copy': ^4.1.0
 shamefullyHoist: true
